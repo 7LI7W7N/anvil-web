@@ -10,7 +10,11 @@ A browser UI for the [omp](https://github.com/can1357/oh-my-pi) coding agent. I 
   <img src="docs/screenshots/anvil-phone.webp" width="300" alt="The same chat on a phone">
 </p>
 
-Recorded with sample sessions, not my own chats.
+![Twelve phone screens in the order I use them, each with a one-line note](docs/screenshots/anvil-flow-phone.webp)
+
+![Four desktop screens: chat and review, command palette, skills, MCP server](docs/screenshots/anvil-flow-desktop.webp)
+
+Recorded and captured with sample data, not my own chats.
 
 ## How it works
 
