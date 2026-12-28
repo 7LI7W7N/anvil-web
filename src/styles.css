@@ -1,0 +1,741 @@
+@import "tailwindcss";
+
+/* Geist (OFL, see src/fonts/OFL.txt): @font-face lives in src/fonts.ts, because Bun inlines CSS url() assets as base64 but emits JS-imported ones as files. */
+
+/* Token names are stable; values come from reactbits.dev. */
+@theme {
+  --color-bg: #0c0b10;
+  --color-surface: #141319;
+  --color-raised: #1a1920;
+  --color-line: #26242e;
+  /* Text emphasis tiers (dark-theme practice: no pure white for body, it halates; brightness + weight carry hierarchy).
+     Contrast on bg / surface: heading 18.3 / 17.3, fg 14.4 / 13.6, muted 7.7 / 7.2, faint 5.7 / 5.4 (all WCAG AA). */
+  --color-heading: #f7f7f8;
+  --color-fg: #dedce4;
+  --color-muted: #a3a0ad;
+  --color-faint: #8c8996;
+  --color-accent: #a855f7;
+  --color-accent-soft: #cf9dff;
+  --color-accent-hover: #b497cf;
+  --color-hover: #2a2833;
+  --color-ok: #4ade80;
+  --color-warn: #fbbf24;
+  /* Label on accent fills (cta, badges). White on #a855f7 was 3.96:1; this is 4.80:1. */
+  --color-on-accent: #120f17;
+  --color-err: #f87171;
+  /* Magnitude ramp for every heat chart (empty to peak), plus the two exception colours: now/active and alert. */
+  --color-heat-0: #1a1920;
+  --color-heat-1: #2e2b38;
+  --color-heat-2: #4a4558;
+  --color-heat-3: #7a6e96;
+  --color-heat-4: #b79cf0;
+  --color-heat-now: #a855f7;
+  --color-heat-alert: #fc7840;
+  /* Syntax kinds for code windows (src/code). Restrained: keywords in the accent family, other hues muted.
+     Every one reaches 4.5:1 on bg, surface and both diff row fills (src/shell/contrast.test.ts). */
+  --color-syn-kw: #c8a2ff;
+  --color-syn-fn: #b2bde6;
+  --color-syn-type: #d6bde6;
+  --color-syn-str: #a7c2a9;
+  --color-syn-num: #d8bc99;
+  --color-syn-com: #908d9e;
+  --color-syn-var: #d9bccb;
+  --color-syn-prop: #a8c0d4;
+  --color-syn-tag: #d2a3be;
+  --color-syn-attr: #b9b0dc;
+  --color-syn-punct: #9d99ab;
+  --color-syn-meta: #a99ec4;
+  --color-syn-add: #8fd8a6;
+  --color-syn-del: #f5a3a3;
+  --color-syn-add-bg: #14291d;
+  --color-syn-del-bg: #2d1619;
+  /* Code window frame: the tinted outer frame holds the title bar, the darker panel holds the code. The gutter number is
+     decorative (the row text carries the meaning), so it only has to reach 2.5:1 on the panel, not 4.5:1. */
+  --color-code-frame: #18171f;
+  --color-code-panel: #08070b;
+  --color-code-gutter: #625f6e;
+  --font-sans: "Geist", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-code: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+:root {
+  --vibe: 0.6; /* Settings → ElasticSlider (0..1) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 120ms;
+  --dur-menu: 200ms;
+  --shell-border: #ffffff0f;
+  --shell-border-strong: #ffffff17;
+  --surface-ghost: #ffffff0f;
+  --surface-ghost-hover: #ffffff1a;
+  --surface-ghost-track: #ffffff08;
+  --surface-highlight: inset 0 1px 0 #ffffff12;
+  /* Per-theme values of colours that have no utility class. Mono overrides them in the block below. */
+  --selection: #a855f76b;
+  --cta-hover: #b66cf9;
+  --field-focus: #be8eff57;
+  --badge-fg: #e2cbffe6;
+  --badge-from: #b570ff33;
+  --badge-to: #9750e624;
+  --placeholder: #a09dab;
+  --code-ink: #dccdf2;
+  --glow: #a855f70a;
+  --color-marker: #a855f773;
+  --sidebar-w: 256px;
+  /* Pixel grid (DESIGN.md "Pixel grid"): two cell sizes on a 4px unit; the gap is always cell / 4. Mirrored in src/shell/pixel.tsx. */
+  --pix-s: 8px;
+  --pix-m: 12px;
+  /* Width of the 24 h load strip at the M cell: 24 pitches minus one gap. */
+  --pix-hours: calc(24 * (var(--pix-m) + var(--pix-m) / 4) - var(--pix-m) / 4);
+}
+
+/* Monochrome theme: grey only. Set by Settings > Appearance via data-theme on <html>.
+   Contrast on bg / surface: heading 19.8 / 18.4, fg 15.7 / 14.6, muted 7.9 / 7.3, faint 7.4 / 6.9. */
+:root[data-theme="mono"] {
+  --color-bg: #0a0a0a;
+  --color-surface: #141414;
+  --color-raised: #1a1a1a;
+  --color-line: #2e2e2e;
+  --color-heading: #ffffff;
+  --color-fg: #e5e5e5;
+  --color-muted: #a3a3a3;
+  --color-faint: #9e9e9e;
+  --color-accent: #d4d4d4;
+  --color-on-accent: #0a0a0a;
+  --color-accent-soft: #f5f5f5;
+  --color-accent-hover: #bdbdbd;
+  --color-hover: #303030;
+  --color-ok: #b8b8b8;
+  --color-warn: #d6d6d6;
+  --color-err: #ffffff;
+  --selection: #ffffff4d;
+  --cta-hover: var(--color-heading);
+  --field-focus: #f5f5f557;
+  --badge-fg: var(--color-accent-soft);
+  --badge-from: #ffffff33;
+  --badge-to: #ffffff24;
+  --placeholder: #a3a3a3;
+  --code-ink: var(--color-fg);
+  --glow: #ffffff0a;
+  --color-heat-0: #1c1c1c;
+  --color-heat-1: #303030;
+  --color-heat-2: #575757;
+  --color-heat-3: #8f8f8f;
+  --color-heat-4: #e5e5e5;
+  --color-heat-now: #ffffff;
+  --color-heat-alert: #fc7840;
+  /* Syntax: grey only. Kinds differ by brightness tier, weight and italics; diff rows by brightness (+ lighter fill, - dimmer text on a darker fill). */
+  --color-syn-kw: #ffffff;
+  --color-syn-tag: #f2f2f2;
+  --color-syn-fn: #e6e6e6;
+  --color-syn-type: #d9d9d9;
+  --color-syn-num: #cccccc;
+  --color-syn-var: #cccccc;
+  --color-syn-prop: #c4c4c4;
+  --color-syn-meta: #bdbdbd;
+  --color-syn-attr: #b8b8b8;
+  --color-syn-str: #b0b0b0;
+  --color-syn-punct: #a0a0a0;
+  --color-syn-com: #8f8f8f;
+  --color-syn-add: #ffffff;
+  --color-syn-del: #a8a8a8;
+  --color-syn-add-bg: #242424;
+  --color-syn-del-bg: #101010;
+  --color-code-frame: #1a1a1a;
+  --color-code-panel: #050505;
+  --color-code-gutter: #5e5e5e;
+  --syn-kw-w: 600;
+  --syn-tag-w: 600;
+  --syn-var-s: italic;
+  --syn-meta-s: italic;
+  --color-marker: #4a4a4a;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  color-scheme: dark;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+/* No rounded corners anywhere, including ReactBits internals and pseudo-elements. */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+
+/* TargetCursor hides the native cursor with `html, html * { cursor: none !important }`. Keep the I-beam where you
+   type, and the whole native cursor while a modal <dialog> is open: the custom cursor cannot draw above the top layer. */
+html body input:not([type="checkbox"], [type="radio"], [type="range"]),
+html body textarea,
+html body [contenteditable="true"] {
+  cursor: text !important;
+}
+html:has(dialog[open]) body,
+html:has(dialog[open]) body * {
+  cursor: auto !important;
+}
+
+/* Code: blocks use the site's system mono stack, inline code / props use Geist Mono. */
+pre,
+pre code,
+kbd {
+  font-family: var(--font-code);
+}
+code {
+  font-family: var(--font-mono);
+}
+pre code {
+  font-family: var(--font-code);
+}
+
+::selection {
+  background: var(--selection);
+  color: var(--color-heading);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-hover);
+  outline-offset: 1px;
+}
+
+/* Scrollbars: hidden everywhere; wheel, touch, keyboard and drag scrolling still work. */
+* {
+  scrollbar-width: none;
+}
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* Ghost fill: the site's idle control (translucent fill, inset top highlight, press scale). */
+@utility ghost {
+  background: var(--surface-ghost-track);
+  border: 1px solid transparent;
+  box-shadow: var(--surface-highlight);
+  -webkit-backdrop-filter: blur(32px) saturate(1.3);
+  backdrop-filter: blur(32px) saturate(1.3);
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  transition:
+    background-color var(--dur-menu) var(--ease-out),
+    color var(--dur-menu) var(--ease-out),
+    box-shadow var(--dur-menu) var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+  &:where(button, a):hover {
+    background: var(--surface-ghost-hover);
+    color: var(--color-heading);
+  }
+  &:where(button, a):active {
+    transform: scale(0.97);
+  }
+  &:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}
+
+/* Filled variant: the Pro CTA look (accent bg). */
+@utility cta {
+  background: var(--color-accent);
+  border: 1px solid transparent;
+  box-shadow:
+    inset 0 1px 0 #ffffff33,
+    0 1px 2px #00000033;
+  color: var(--color-on-accent);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  transition:
+    background-color var(--dur-menu) var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+  &:hover {
+    background: var(--cta-hover);
+  }
+  &:active {
+    transform: scale(0.97);
+  }
+  &:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}
+
+/* Pixel grid. `pix-s` / `pix-m` set --cell on an element and derive --gap (cell / 4) and --pitch (cell + gap) for
+   everything inside it; `pix-fit` derives them from a --cell set inline. `pix-cell` is one square of that cell size. */
+@utility pix-fit {
+  --gap: calc(var(--cell) / 4);
+  --pitch: calc(var(--cell) + var(--gap));
+}
+@utility pix-s {
+  --cell: var(--pix-s);
+  @apply pix-fit;
+}
+@utility pix-m {
+  --cell: var(--pix-m);
+  @apply pix-fit;
+}
+@utility pix-cell {
+  flex: none;
+  width: var(--cell);
+  height: var(--cell);
+}
+
+/* Panel: the site's code-frame card (ghost-track bg, highlight) on the page background. */
+@utility glass {
+  background: var(--color-surface);
+  border: 1px solid var(--shell-border);
+  box-shadow: var(--surface-highlight);
+}
+
+/* ── Type roles ──────────────────────────────────────────────────────────────────────────────────────────────────
+   UI chrome uses a compact scale (12 / 14 / 15 / 22); the reading column (.prose-anvil) uses 16px with roomier
+   leading. Hierarchy comes from size, weight and the brightness tier together, never from size alone. */
+
+/* Section label: small caps-style, so it never competes with a title. */
+@utility eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+/* Page title (folder name, view heading). */
+@utility t-title {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--color-heading);
+}
+/* Card / panel / dialog heading. */
+@utility t-section {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-heading);
+}
+/* Row title in lists (session, meeting, repo, subagent). */
+@utility t-row {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-fg);
+}
+/* Body text inside UI (descriptions, help, dialog copy). */
+@utility t-body {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--color-fg);
+}
+/* Metadata under a row title (project, age, size, counts). */
+@utility t-meta {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--color-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Text input (34px filter style). */
+@utility field {
+  height: 34px;
+  border: 1px solid var(--shell-border-strong);
+  background: var(--color-bg);
+  padding: 0 10px;
+  font-size: 13px;
+  color: var(--color-fg);
+  transition:
+    border-color var(--dur-menu) var(--ease-out),
+    color var(--dur-menu) var(--ease-out);
+  &::placeholder {
+    color: var(--placeholder);
+  }
+  &:hover {
+    border-color: #ffffff2e;
+  }
+  &:focus,
+  &:focus-visible {
+    border-color: var(--field-focus);
+    outline: none;
+  }
+}
+
+/* Tag: 16px high, 9px/600. `live` / `new` are the accent gradient, default is the neutral one. */
+@utility badge {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--color-muted);
+  background: var(--surface-ghost);
+  box-shadow: var(--surface-highlight);
+  &[data-tone="accent"] {
+    color: var(--badge-fg);
+    background: linear-gradient(180deg, var(--badge-from), var(--badge-to));
+  }
+}
+
+/* Tabs (Preview/Code style): 30px, selected = raised fill. */
+@utility tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #f5f5f594;
+  transition:
+    background-color var(--dur-menu) var(--ease-out),
+    box-shadow var(--dur-menu) var(--ease-out),
+    color var(--dur-menu) var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+  &:hover {
+    background: #ffffff0f;
+    color: var(--color-heading);
+  }
+  &:active {
+    transform: scale(0.96);
+  }
+  &[aria-selected="true"] {
+    background: #ffffff1a;
+    box-shadow:
+      inset 0 1px 0 #ffffff12,
+      0 1px 2px #00000059;
+    color: var(--color-heading);
+  }
+}
+
+@utility kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--shell-border-strong);
+  background: var(--surface-ghost-track);
+  /* design-check-ignore-next-line font-family: native mono stack for key caps, predates DESIGN.md typography */
+  font-family: SFMono-Regular, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+  color: var(--placeholder);
+}
+
+/* Safe-area insets (iOS notch / home bar). */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pr-safe {
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Hover-reveal toolbar (message actions, code-block copy). Always visible on phones and touch screens. */
+@media (hover: hover) and (min-width: 640px) {
+  .reveal:not(:hover):not(:focus-within) .reveal-item {
+    opacity: 0;
+  }
+}
+
+/* GlideSelect menus with many rows: cap the height and scroll. Wrap the select in a `.gs-scroll`
+   element. Vertical touch pans scroll the menu; a tap still picks a row. */
+.gs-scroll [data-side][data-align] {
+  max-height: min(20rem, 50dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.gs-scroll [role="listbox"] {
+  touch-action: pan-y;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .ghost:active,
+  .cta:active,
+  .tab:active {
+    transform: none;
+  }
+}
+
+/* Shell view transition: fade + small rise on every navigation. */
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.view-in {
+  animation: view-in 240ms var(--ease-out) backwards;
+}
+
+/* Shell bars. Phone landscape (short and narrower than the rail breakpoint) trades 24 px of chrome for content. */
+:root {
+  --header-h: 60px;
+  --tabbar-base: 56px;
+}
+@custom-variant short (@media (max-height: 500px) and (max-width: 967px));
+@media (max-height: 500px) and (max-width: 967px) {
+  :root {
+    --header-h: 48px;
+    --tabbar-base: 44px;
+  }
+}
+
+/* Sidebar: fixed 256px rail inset 16px (208px from 968 to 1199 px, so the page keeps its room); the scroll area fades at the edges. */
+@media (min-width: 968px) and (max-width: 1199px) {
+  :root {
+    --sidebar-w: 208px;
+  }
+}
+.sidebar-scroll {
+  mask-image: linear-gradient(to bottom, transparent 0, black 12px, black calc(100% - 28px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 12px, black calc(100% - 28px), transparent 100%);
+}
+
+/* ── Reading column: assistant markdown, side answers, Markdown file previews ─────────────────────────────────────
+   16px body at 1.7 leading on a ~72ch measure. Headings: modest sizes (it is a chat reply, not a document), brighter
+   and heavier than body, with more space above than below so each section binds to its own text. Bold is a brightness
+   step as well as a weight step, so lead-in labels in lists stand out. */
+.prose-anvil {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--color-fg);
+  max-width: 72ch;
+  & > :first-child {
+    margin-top: 0;
+  }
+  & > :last-child {
+    margin-bottom: 0;
+  }
+  & p {
+    margin: 0.85em 0;
+  }
+  & :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--color-heading);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  & h1 {
+    font-size: 1.375em;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    margin: 1.6em 0 0.55em;
+  }
+  & h2 {
+    font-size: 1.1875em;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    margin: 1.5em 0 0.5em;
+  }
+  & h3 {
+    font-size: 1.0625em;
+    line-height: 1.4;
+    margin: 1.35em 0 0.4em;
+  }
+  & :is(h4, h5, h6) {
+    font-size: 1em;
+    line-height: 1.5;
+    margin: 1.25em 0 0.3em;
+  }
+  & :is(strong, b) {
+    color: var(--color-heading);
+    font-weight: 600;
+  }
+  & a {
+    color: var(--color-accent-soft);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+  & :is(ul, ol) {
+    margin: 0.85em 0;
+    padding-left: 1.5em;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & li {
+    margin: 0.4em 0;
+    padding-left: 0.25em;
+  }
+  & li::marker {
+    color: var(--color-faint);
+  }
+  & ol > li::marker {
+    color: var(--color-muted);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  & li > :is(ul, ol) {
+    margin: 0.3em 0;
+  }
+  & li > p {
+    margin: 0.4em 0;
+  }
+  & blockquote {
+    margin: 1em 0;
+    padding: 0.1em 0 0.1em 1em;
+    border-left: 2px solid var(--color-marker);
+    color: var(--color-muted);
+  }
+  & hr {
+    margin: 1.75em 0;
+    border: 0;
+    border-top: 1px solid var(--color-line);
+  }
+  & :not(pre) > code {
+    padding: 0.1em 0.35em;
+    border: 1px solid var(--shell-border);
+    background: #ffffff0d;
+    font-size: 0.875em;
+    color: var(--code-ink);
+    overflow-wrap: anywhere;
+  }
+  & .table-scroll {
+    margin: 1em 0;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  & table {
+    min-width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  & :is(th, td) {
+    border: 1px solid var(--color-line);
+    padding: 0.45em 0.75em;
+    text-align: left;
+    vertical-align: top;
+  }
+  & th {
+    background: var(--color-surface);
+    color: var(--color-heading);
+    font-weight: 600;
+  }
+}
+
+/* ── Code windows (src/code) ─────────────────────────────────────────────────────────────────────────────────────
+   CodeWindow puts `syn-<kind>` on token spans. Colours are --color-syn-*; mono has no hue, so it also sets weight and
+   italics through --syn-*-w / --syn-*-s (the purple defaults are in :root). Comments are italic in both themes. */
+:root {
+  --syn-kw-w: 400;
+  --syn-tag-w: 400;
+  --syn-var-s: normal;
+  --syn-meta-s: normal;
+}
+.syn-kw {
+  color: var(--color-syn-kw);
+  font-weight: var(--syn-kw-w);
+}
+.syn-tag {
+  color: var(--color-syn-tag);
+  font-weight: var(--syn-tag-w);
+}
+.syn-fn {
+  color: var(--color-syn-fn);
+}
+.syn-type {
+  color: var(--color-syn-type);
+}
+.syn-str {
+  color: var(--color-syn-str);
+}
+.syn-num {
+  color: var(--color-syn-num);
+}
+.syn-prop {
+  color: var(--color-syn-prop);
+}
+.syn-attr {
+  color: var(--color-syn-attr);
+}
+.syn-var {
+  color: var(--color-syn-var);
+  font-style: var(--syn-var-s);
+}
+.syn-meta {
+  color: var(--color-syn-meta);
+  font-style: var(--syn-meta-s);
+}
+.syn-punct,
+.syn-op {
+  color: var(--color-syn-punct);
+}
+.syn-com {
+  color: var(--color-syn-com);
+  font-style: italic;
+}
+.syn-add {
+  color: var(--color-syn-add);
+}
+.syn-del {
+  color: var(--color-syn-del);
+}
+.code-row[data-tone="add"] {
+  background: var(--color-syn-add-bg);
+}
+.code-row[data-tone="del"] {
+  background: var(--color-syn-del-bg);
+}
+/* Block caret at the end of streaming code. */
+@keyframes code-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.code-caret {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  vertical-align: text-bottom;
+  background: var(--color-fg);
+  animation: code-caret 1s steps(1) infinite;
+}
+/* Wrap off and the row text runs past the right edge: the panel fades out over its last 32px (CodeWindow sets data-fade only while there is more to scroll to). */
+.code-scroll[data-fade] {
+  mask-image: linear-gradient(to right, black calc(100% - 32px), transparent);
+}

@@ -1,0 +1,5 @@
+{
+  "root": "src",
+  "ignore": ["components/reactbits/**"],
+  "rules": { "dimension-value": "off" }
+}
