@@ -212,7 +212,7 @@ Radius is `none` everywhere.
 
 ## Pixel grid
 
-Every square the UI draws (chart cells, sparkbars, heatmaps, the 24 h load strip, the Focus bar, legend swatches, status squares, the planner now-marker) follows one rule set. Tokens: `--pix-s`, `--pix-m` in `src/styles.css`; helpers: `src/shell/pixel.tsx`; measurements: `docs/ui-research/round3/pixel-grid.md`.
+Every square the UI draws (chart cells, sparkbars, heatmaps, the 24 h load strip, the Focus bar, legend swatches, status squares, the planner now-marker) follows one rule set. Tokens: `--pix-s`, `--pix-m` in `src/styles.css`; helpers: `src/shell/pixel.tsx`.
 
 - Base unit 4 px. Cell sizes: S = 8 px, M = 12 px. The gap is always cell / 4 (2 px, 3 px), so cell : gap is exactly 4 : 1. Pitch (cell + gap) is 10 or 15 px.
 - A chart's width and height are whole pitches minus one gap. Cells are never stretched: a bar is a stack of cells.

@@ -1,8 +1,14 @@
 # anvil-web
 
+![The Anvil wordmark assembling over an animated ASCII background](docs/screenshots/hero.webp)
+
 A browser UI for the omp coding agent. It runs on your own machine and lets you drive several chats from one page.
 
 This is a personal tool. I built it for my own setup (Windows, Bun, Tailscale, a Google Workspace calendar) and I run it every day. It is public so you can read the code. I have not tried to make it a general product, and parts of it assume my machine.
+
+![A finished chat: the prompt, three tool calls and an edit shown as a diff](docs/screenshots/chat.webp)
+
+The screenshots use sample sessions in a throwaway home folder, not my own chats.
 
 ## Why it exists
 
@@ -15,6 +21,47 @@ I run several coding agents at once and want one place to see them. I also want 
 - The server has a hand-written MCP endpoint at `POST /mcp`. omp agents can use it to search and read sessions, list live chats, work with calendar events, read usage, read meeting notes, start and prompt other chats, and send me a push notification. It is JSON-RPC with no SDK, and it has 15 tools: 12 in `server/mcp.ts` and 3 chat tools (`start_chat`, `send_prompt`, `read_reply`) in `server/mcp-chat.ts`.
 - Idle chats are compacted after 50 minutes, if they hold more than 100,000 tokens. This is a design choice. The Anthropic prompt cache lasts one hour, so compacting just before it expires means the next turn pays for a short context instead of rewriting a long one. The constants are `IDLE_COMPACT_MS` and `IDLE_COMPACT_MIN_TOKENS` in `server/rpc.ts`.
 - Other parts: a session library with folders and tags, a calendar page, a GitHub panel that reads from the `gh` CLI, meeting transcription through a Python sidecar, a to-do list and timer, and Web Push. `docs/features.md` has the details for each.
+
+## Design
+
+I designed Anvil and built it, so the design decisions live in the code. The interface has two jobs: show me which of several agents needs me, and let me review what an agent changed without opening an editor.
+
+### Review the change where it happened
+
+An edit shows up in the chat as a code window with three views: Diff, File and Raw. File loads the current file and dims every line except the changed ones, so you see the edit in its context. When the code in a window changes, words slide to their new place, removed words blur out and new words blur in over 400 ms. Two or more edits to one file in a chat become history tabs on that window.
+
+### One token set, two themes
+
+Every colour is a token in `src/styles.css`. `DESIGN.md` lists the same tokens in front matter that a script can read, and `bun run design:check` flags a colour literal in a component when the file does not list it. Canvas and WebGL parts cannot read CSS variables, so `src/shell/colors.ts` holds both palettes for them.
+
+Purple is the default. Mono has no hue, so syntax kinds differ by brightness, by weight (keywords and tags at 600) and by italics. Mono diff rows differ by brightness, and the `+` and `-` markers carry the meaning. `src/shell/contrast.test.ts` holds every syntax colour to 4.5:1 against the page, the card, the code panel and both diff row fills, in both themes.
+
+![The same chat in the mono theme](docs/screenshots/chat-mono.webp)
+
+### A pixel grid for every square
+
+The charts are made of squares, so the squares follow one rule set. The base unit is 4 px. A cell is 8 or 12 px and the gap is a quarter of the cell. A chart is a whole number of cells wide and tall, so a bar is a stack of cells and never a stretched rectangle. Every chart has the same 45 px label gutter, which lines up the first columns across cards. Text sits on 16 or 20 px lines and rows are 36 px. `DESIGN.md` has the full rules.
+
+![Overview: sessions today, this week and the current streak drawn as cell charts](docs/screenshots/overview.webp)
+
+### Keyboard first
+
+Ctrl+K opens one palette for actions and sessions. It highlights the matched letters, shows the project beside each session and lists its keys in the footer.
+
+![The command palette showing actions and sessions that match "mo"](docs/screenshots/palette.webp)
+
+### Phone
+
+On a phone the sidebar becomes a bottom tab bar, and the code window title bar grows from 32 to 44 px under a coarse pointer. Taps can vibrate (`src/lib/haptics.ts`), and the app installs as a PWA.
+
+<p>
+  <img src="docs/screenshots/phone-home.webp" width="300" alt="Overview on a phone with the bottom tab bar">
+  <img src="docs/screenshots/phone-sessions.webp" width="300" alt="The session list on a phone, grouped by day">
+</p>
+
+### Motion with an off switch
+
+The wordmark and the ASCII background come from React Bits (TechText and GradientASCII), and they take their colours from the active theme. Settings has switches for animated backgrounds and the custom cursor. The background, the edit morph and the live blur-in all stop when your system asks for reduced motion.
 
 ## Requirements
 
