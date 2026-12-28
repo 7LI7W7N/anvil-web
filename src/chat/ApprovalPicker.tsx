@@ -13,9 +13,10 @@ const APPROVAL_MODES: readonly { value: ApprovalMode | typeof INHERIT; label: st
 ];
 
 export const approvalLabel = (m: ApprovalMode) => APPROVAL_MODES.find(a => a.value === m)?.label ?? m;
+export const approvalHint = (m?: ApprovalMode) => APPROVAL_MODES.find(a => a.value === (m ?? INHERIT))?.hint ?? "";
 
-export function ApprovalPicker({ value, onChange, size = "md" }: { value?: ApprovalMode; onChange: (m: ApprovalMode | undefined) => void; size?: "sm" | "md" }) {
-  const cur = APPROVAL_MODES.find(a => a.value === (value ?? INHERIT));
+/** `hint={false}` leaves the one-line explanation to the caller (e.g. inline beside the picker in a bar). */
+export function ApprovalPicker({ value, onChange, size = "md", hint = true }: { value?: ApprovalMode; onChange: (m: ApprovalMode | undefined) => void; size?: "sm" | "md"; hint?: boolean }) {
   const { approval } = usePalette();
   return (
     <div className="gs-scroll flex min-w-0 flex-col gap-1">
@@ -31,7 +32,7 @@ export function ApprovalPicker({ value, onChange, size = "md" }: { value?: Appro
         onChange={v => onChange(v === INHERIT ? undefined : (v as ApprovalMode))}
         className="pointer-coarse:[&>button]:min-h-11"
       />
-      <p className="t-meta">{cur?.hint}</p>
+      {hint ? <p className="t-meta">{approvalHint(value)}</p> : null}
     </div>
   );
 }

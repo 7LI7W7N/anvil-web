@@ -8,7 +8,7 @@ import { haptic } from "../lib/haptics";
 import { go } from "../lib/nav";
 import type { ApprovalMode, LiveInfo, Transcript as TranscriptDto } from "../lib/protocol";
 import { liveKeyFor, useLibrary } from "../library/store";
-import { ApprovalPicker, approvalLabel } from "./ApprovalPicker";
+import { ApprovalPicker, approvalHint, approvalLabel } from "./ApprovalPicker";
 import { Composer, splitSelector, type SendOpts } from "./Composer";
 import { ContextTools, ExportButton } from "./ContextTools";
 import { DialogHost } from "./Dialogs";
@@ -42,9 +42,9 @@ function Header({ title, cwd, status, children }: { title: string; cwd: string; 
   );
 }
 
-/** Scroll container that follows the bottom while content grows, until the user scrolls up. `top` floats over the
- *  transcript's top edge (the glass Tasks bar), so messages scroll beneath it. */
-function Pane({ children, follow, empty, nav, top }: { children: ReactNode; follow: unknown; empty?: ReactNode; nav?: boolean; top?: ReactNode }) {
+/** Scroll container that follows the bottom while content grows, until the user scrolls up. `top` and `bottom` float
+ *  over the transcript's edges (the glass Tasks bar, the glass take-over bar), so messages scroll beneath them. */
+function Pane({ children, follow, empty, nav, top, bottom }: { children: ReactNode; follow: unknown; empty?: ReactNode; nav?: boolean; top?: ReactNode; bottom?: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
@@ -77,11 +77,12 @@ function Pane({ children, follow, empty, nav, top }: { children: ReactNode; foll
           setAway(a => (a === !near ? a : !near));
         }}
       >
-        <div ref={inner} className={`mx-auto w-full max-w-3xl min-w-0 px-3 pb-4 sm:px-4 ${top ? "pt-14" : "pt-4"}`}>
+        <div ref={inner} className={`mx-auto w-full max-w-3xl min-w-0 px-3 sm:px-4 ${top ? "pt-14" : "pt-4"} ${bottom ? "pb-[calc(4.5rem+env(safe-area-inset-bottom))]" : "pb-4"}`}>
           {empty ?? children}
         </div>
       </div>
       {top}
+      {bottom}
       {away ? (
         <button
           type="button"
@@ -91,7 +92,7 @@ function Pane({ children, follow, empty, nav, top }: { children: ReactNode; foll
             toBottom();
             setAway(false);
           }}
-          className="cursor-target ghost absolute right-4 bottom-3 px-3 py-1.5 font-mono text-xs pointer-coarse:min-h-11"
+          className={`cursor-target ghost absolute right-4 px-3 py-1.5 font-mono text-xs pointer-coarse:min-h-11 ${bottom ? "bottom-[calc(4.25rem+env(safe-area-inset-bottom))]" : "bottom-3"}`}
         >
           <ArrowDown size={12} aria-hidden="true" className="mr-1 inline" />latest
         </button>
@@ -336,7 +337,52 @@ export function FileSessionView({ path, cwd }: { path: string; cwd: string }) {
             </button>
           </div>
         ) : null}
-        <Pane follow={st} nav>
+        <Pane
+          follow={st}
+          nav
+          bottom={
+            latest ? null : (
+              <div className="absolute inset-x-0 bottom-0 z-10 border-t border-[var(--shell-border)] bg-bg/45 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150">
+                <div className="mx-auto flex h-14 w-full max-w-3xl items-center gap-3 px-3 sm:px-4 pointer-coarse:h-16">
+                  <span className="eyebrow shrink-0 max-sm:hidden">Approval</span>
+                  <div className="shrink-0">
+                    <ApprovalPicker value={approvalMode} onChange={setApprovalMode} hint={false} />
+                  </div>
+                  {err ? (
+                    <p role="alert" title={err} className="t-meta min-w-0 flex-1 truncate text-err">
+                      {err}
+                    </p>
+                  ) : (
+                    <p title={approvalHint(approvalMode)} className="t-meta min-w-0 flex-1 truncate max-md:hidden">
+                      {approvalHint(approvalMode)}
+                    </p>
+                  )}
+                  {term ? (
+                    <button
+                      type="button"
+                      disabled={resuming || busy || st.kind !== "ok"}
+                      onClick={() => void resume(true)}
+                      title="Close the terminal's omp for this chat and continue here"
+                      className="cta cursor-target ml-auto inline-flex h-8 shrink-0 items-center gap-2 px-3 text-sm outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent-hover disabled:opacity-50 pointer-coarse:h-11"
+                    >
+                      <TerminalSquare size={14} aria-hidden="true" />
+                      {resuming ? "Taking over…" : busy ? "Terminal is working…" : "Take over"}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={resuming || st.kind !== "ok"}
+                      onClick={() => void resume()}
+                      className="cta cursor-target ml-auto inline-flex h-8 shrink-0 items-center px-3 text-sm outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent-hover disabled:opacity-50 pointer-coarse:h-11"
+                    >
+                      {resuming ? "Starting…" : "Continue session"}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )
+          }
+        >
           {st.kind === "loading" ? <p className="py-16 text-center font-mono text-sm text-muted">Loading transcript…</p> : null}
           {st.kind === "error" ? (
             <p role="alert" className="py-16 text-center font-mono text-sm text-err">
@@ -345,41 +391,6 @@ export function FileSessionView({ path, cwd }: { path: string; cwd: string }) {
           ) : null}
           {st.kind === "ok" ? <Transcript messages={messages} tools={NO_TOOLS} settled cwd={sessionCwd} /> : null}
         </Pane>
-        {latest ? null : (
-        <div className="glass shrink-0 border-t border-line px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4">
-          <div className="mx-auto flex w-full max-w-3xl flex-wrap items-end gap-3">
-            {term ? (
-              <button
-                type="button"
-                disabled={resuming || busy || st.kind !== "ok"}
-                onClick={() => void resume(true)}
-                title="Close the terminal's omp for this chat and continue here"
-                className="cta cursor-target inline-flex h-11 min-w-44 flex-1 items-center justify-center gap-2 px-5 outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent-hover disabled:opacity-50 sm:flex-none"
-              >
-                <TerminalSquare size={16} aria-hidden="true" />
-                {resuming ? "Taking over…" : busy ? "Terminal is working…" : "Take over"}
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={resuming || st.kind !== "ok"}
-                onClick={() => void resume()}
-                className="cta cursor-target inline-flex h-11 min-w-44 flex-1 items-center justify-center px-5 outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent-hover sm:flex-none"
-              >
-                {resuming ? "Starting…" : "Continue session"}
-              </button>
-            )}
-            <div className="w-56 max-w-full short:[&_p]:hidden">
-              <ApprovalPicker value={approvalMode} onChange={setApprovalMode} size="sm" />
-            </div>
-            {err ? (
-              <p role="alert" className="min-w-0 flex-1 font-mono text-xs break-words text-err">
-                {err}
-              </p>
-            ) : null}
-          </div>
-        </div>
-        )}
       </div>
       {panel.open ? <SidePanel cwd={sessionCwd} tab="files" onTab={panel.setTab} onClose={() => panel.setOpen(false)} /> : null}
     </div>
