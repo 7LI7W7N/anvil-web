@@ -4,22 +4,13 @@
 
 A browser UI for the [omp](https://github.com/can1357/oh-my-pi) coding agent. I run several agents at once and wanted one page to watch them, review their edits and check in from my phone. I designed and built it for my own setup, so parts of it assume Windows.
 
-![A chat with an edit shown as a diff](docs/screenshots/anvil-diff.webp)
+![Opening a chat from the command palette and reviewing an edit](docs/screenshots/anvil-tour.webp)
 
-<p>
-  <img src="docs/screenshots/anvil-diff-mono.webp" width="49%" alt="The same chat in the mono theme">
-  <img src="docs/screenshots/anvil-palette.webp" width="49%" alt="Command palette">
+<p align="center">
+  <img src="docs/screenshots/anvil-phone.webp" width="300" alt="The same chat on a phone">
 </p>
 
-![Overview](docs/screenshots/anvil-overview.webp)
-
-<p>
-  <img src="docs/screenshots/anvil-phone-home.webp" width="32%" alt="Overview on a phone">
-  <img src="docs/screenshots/anvil-phone-sessions.webp" width="32%" alt="Sessions on a phone">
-  <img src="docs/screenshots/anvil-phone-chat.webp" width="32%" alt="A chat on a phone">
-</p>
-
-Screenshots use sample sessions, not my own chats.
+Recorded with sample sessions, not my own chats.
 
 ## How it works
 
