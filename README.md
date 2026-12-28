@@ -83,3 +83,7 @@ All settings are optional environment variables. Bun reads `.env` on start. `.en
 ## Third-party code
 
 `src/components/reactbits/` holds components from [React Bits](https://reactbits.dev) by David Haz under the MIT + Commons Clause license (`src/components/reactbits/LICENSE.md`), which allows them as part of this app but not redistributing them on their own. Geist fonts in `src/fonts/` are under the SIL Open Font License (`src/fonts/OFL.txt`). `tools/zsd/` carries its own `LICENSE`.
+
+## License
+
+My code is MIT, see [LICENSE](LICENSE). The third-party code above keeps its own license.
